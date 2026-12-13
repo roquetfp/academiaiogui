@@ -5,7 +5,7 @@ const PHASES=[
 {name:"A partir da semana 3",sets:2,reserve:"3-4 reps em reserva",note:"B entra apenas se não houver piora dos sintomas e a recuperação estiver boa.",weekly:3},
 {name:"Fase seguinte",sets:3,reserve:"2-3 reps em reserva",note:"Progressão de carga pelo critério de execução.",weekly:3}
 ]
-const APP_VERSAO="2.9.13";
+const APP_VERSAO="2.9.14";
 const STORAGE="iogui-v2";const OLD_STORAGE="treino-dados";
 const MAX_BACKUP_BYTES=5*1024*1024;
 const MAX_PROGRAM_BYTES=512*1024;
@@ -322,7 +322,7 @@ function contaPorGrupo(entries){
 }
 function requisitosCumpridos(entries){
   const c=contaPorGrupo(entries);
-  return gruposDaFicha().filter(g=>c[g]>=MANUTENCAO).length;
+  return gruposDaFicha().filter(g=>c[g]>=minimoGrupo(g)).length;
 }
 function rotuloGrupo(g){
   if(g==='coluna'){
@@ -355,16 +355,21 @@ function streakWeeks(){
   }
   return streak;
 }
-// O Braço da Constância exige 2 sessões de cada grupo definido pela ficha.
+// O Braço da Constância exige o mínimo de cada grupo definido pela ficha:
+// 2 sessões de musculação e 1 sessão do treino de coluna.
 // Antes da primeira sessão de coluna, o histórico mantém a regra antiga: 2 sessões totais.
+// MANUTENCAO continua sendo o nível cheio do braço, ou seja 2 requisitos cumpridos,
+// e não o mínimo de um grupo: os dois valores eram iguais até a v2.9.13.
 const MANUTENCAO = 2;
+const MINIMO_GRUPO = {musculacao:2, coluna:1};
+function minimoGrupo(g){const n=MINIMO_GRUPO[g];return Number.isFinite(n)&&n>0?n:MANUTENCAO}
 function armState(){
   const one=7*864e5,current=weekStart(new Date());
   const hist=[...(data.history||[])].filter(h=>Number.isFinite(Date.parse(dataSessao(h)))).sort((a,b)=>new Date(dataSessao(a))-new Date(dataSessao(b)));
   const grupos=gruposDaFicha(),corte=semanaCorteBraco();
   const entriesNow=hist.filter(h=>weekStart(new Date(dataSessao(h)))===current);
   const porGrupo=contaPorGrupo(entriesNow),faltam={};
-  grupos.forEach(g=>faltam[g]=Math.max(0,MANUTENCAO-(porGrupo[g]||0)));
+  grupos.forEach(g=>faltam[g]=Math.max(0,minimoGrupo(g)-(porGrupo[g]||0)));
   if(!hist.length)return{raise:0,weeks:0,done:0,porGrupo,faltam,virgem:true,regraNova:false};
 
   let semana=weekStart(new Date(dataSessao(hist[0]))),weeks=0,baseRaise=0;
@@ -372,7 +377,7 @@ function armState(){
     const entries=hist.filter(h=>weekStart(new Date(dataSessao(h)))===semana);
     const regraNova=corte!==null&&semana>=corte;
     const ok=regraNova
-      ? grupos.every(g=>(contaPorGrupo(entries)[g]||0)>=MANUTENCAO)
+      ? grupos.every(g=>(contaPorGrupo(entries)[g]||0)>=minimoGrupo(g))
       : entries.length>=MANUTENCAO;
     if(ok){baseRaise=MANUTENCAO;weeks++}else{baseRaise=0;weeks=0}
     semana+=one;
@@ -515,7 +520,7 @@ function renderHome(){
     else txt=done?`${done} treino${done>1?'s':''} de musculação esta semana. O braço continua firme.`:'O braço continua firme nesta semana.';
   }else{
     const pend=grupos.filter(g=>(arm.faltam[g]||0)>0);
-    if(arm.virgem){txt=`${grupos.map(g=>faltaTexto(g,MANUTENCAO)).join(' e ')} nesta semana levantam o braço pela primeira vez.`}
+    if(arm.virgem){txt=`${grupos.map(g=>faltaTexto(g,minimoGrupo(g))).join(' e ')} nesta semana levantam o braço pela primeira vez.`}
     else if(!pend.length){txt='Musculação e treino de coluna em dia esta semana. O braço continua firme.'}
     else if(arm.raise>=MANUTENCAO){txt=`Faltam ${pend.map(g=>faltaTexto(g,arm.faltam[g])).join(' e ')} esta semana para o braço não abaixar.`}
     else{txt=`O braço abaixou. Para levantá-lo: ${pend.map(g=>faltaTexto(g,arm.faltam[g])).join(' e ')}.`}
