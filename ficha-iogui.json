@@ -1,6 +1,6 @@
 {
   "nome": "Ficha 3 — carregamento e piano · Big 3 em bloco próprio",
-  "versao": "2026-11-23",
+  "versao": "2026-12-23",
   "treinos": {
     "A": {
       "day": "Terça",
@@ -185,16 +185,16 @@
           "tip": "Empurre os apoios para fora. Não force amplitude final se a pelve começar a se mover.<br><b>Faixa 12-15: ganhe repetições antes de subir carga.</b>"
         },
         {
-          "id": "hiperext",
-          "name": "Hiperextensão lombar",
-          "target": "10-15 · peso do corpo",
-          "rest": 90,
-          "kind": "strength",
+          "id": "birddog",
+          "name": "Bird dog",
+          "target": "6/lado · 8s cada",
+          "rest": 45,
+          "kind": "bird",
           "range": [
-            10,
-            15
+            6,
+            8
           ],
-          "tip": "Banco de hiperextensão. <b>A almofada fica abaixo da crista ilíaca, deixando a dobra do quadril livre</b> — se ela subir para a barriga, todo o movimento sai da coluna.<br><b>Suba só até a linha reta do corpo, nunca acima.</b> Passar da linha é onde a compressão nas facetas e no disco posterior dispara.<br>2s para descer, 2s para subir. Nunca caia no fundo e use o repique.<br>Só peso do corpo. Anilha no peito apenas depois que a prancha lateral chegar a 40s limpos. Deixe o campo de carga em branco."
+          "tip": "Substitui a hiperextensão por enquanto.<br>3 séries de 6 repetições por lado, segurando 8s. <b>Respire normalmente, sem prender o ar.</b><br>Quatro apoios, abdômen contraído de leve. Braço e perna opostos estendidos ao mesmo tempo. A perna sobe só até a horizontal e o quadril não roda.<br><b>Ao terminar, sente por um minuto e levante devagar.</b>"
         }
       ]
     },
