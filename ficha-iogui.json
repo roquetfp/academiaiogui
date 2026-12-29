@@ -1,6 +1,6 @@
 {
   "nome": "Ficha 3 — carregamento e piano · Big 3 em bloco próprio",
-  "versao": "2026-12-23",
+  "versao": "2026-12-29",
   "treinos": {
     "A": {
       "day": "Terça",
@@ -11,26 +11,26 @@
         {
           "id": "legpress",
           "name": "Leg press 45°",
-          "target": "10-12",
+          "target": "65 kg · 2 séries de 10-12",
           "rest": 120,
           "kind": "strength",
           "range": [
             10,
             12
           ],
-          "tip": "Rampa inclinada, pés na largura dos ombros. <b>Desça só até antes de sentir a bacia começar a girar para trás.</b> Não é preciso trazer os joelhos perto do peito. Sempre bilateral."
+          "tip": "<b>65 kg, 2 séries, uma vez por semana, só no treino A.</b> Se o app abrir com outra carga ou com 3 séries, corrija antes de começar.<br>Pés na largura dos ombros, sempre com as duas pernas. <b>Desça pouco: pare antes de o quadril descolar do encosto.</b><br>Termine com folga, sem chegar perto da falha.<br>Depois de 2 semanas sem incômodo, suba 5 kg por semana. Se incomodar, pare este exercício."
         },
         {
           "id": "flexora",
           "name": "Cadeira flexora",
-          "target": "12-15",
+          "target": "60 kg · 12-15",
           "rest": 90,
           "kind": "strength",
           "range": [
             12,
             15
           ],
-          "tip": "Sentado, rolo atrás das panturrilhas, costas totalmente apoiadas. Sem deslocar o quadril para buscar mais amplitude.<br><b>Você está em 12 repetições com 50 kg: a faixa é 12-15. Ganhe as repetições antes de subir a carga.</b>"
+          "tip": "Costas totalmente apoiadas, sem deslocar o quadril para ganhar amplitude.<br><b>Fique em 60 kg por enquanto e ganhe repetições, até 15, antes de subir a carga.</b>"
         },
         {
           "id": "chest",
@@ -93,16 +93,16 @@
           "tip": "Deitado de costas, suba o quadril até a linha reta do joelho ao ombro. Com o quadril no alto, <b>estenda uma perna, deixando o joelho reto</b>, segure 2s, recolha e troque.<br><b>O critério não é conforto, é a bacia.</b> Ela não pode cair nem rodar quando a perna estende — imagine uma bandeja de água apoiada nela que não pode derramar. Se a bacia desabar antes da última repetição, termine a série com o joelho dobrado em vez de estendido.<br>Três níveis, do mais fácil ao mais difícil: ponte com os dois pés no chão; ponte levantando o joelho dobrado; ponte estendendo a perna. <b>Suba de nível quando a bacia ficar parada, não quando ficar fácil.</b><br>Não arqueie a lombar para ganhar altura: o topo é a linha reta. Se a posterior da coxa de apoio começar a travar, aproxime o pé do glúteo e empurre com o glúteo, não com o calcanhar."
         },
         {
-          "id": "farmer",
-          "name": "Farmer hold",
-          "target": "3 séries × 45-60s · halter em cada mão",
-          "rest": 90,
-          "kind": "pallof",
+          "id": "pallofpress",
+          "name": "Pallof press",
+          "target": "8-10/lado · começar com 15 kg",
+          "rest": 60,
+          "kind": "strength",
           "range": [
-            45,
-            60
+            8,
+            10
           ],
-          "tip": "Um halter pesado em cada mão, em pé, braços ao lado do corpo. Só segure, parado, pelo tempo marcado.<br><b>Ombros para trás e para baixo, costelas encaixadas, sem inclinar para nenhum lado.</b> O corpo fica na vertical como se não houvesse peso.<br><b>É o ensaio do carregamento, com a dose sob seu controle.</b> Os extensores da lombar seguram o tronco ereto exatamente como quando você carrega equipamento — só que aqui você escolhe o peso e o tempo.<br>Comece com o halter que você aguenta 45s com postura limpa e suba só quando fizer 60s nas três séries. Se a lombar ficar dolorida no dia seguinte, reduza o peso: a dose passou.<br>Respire normalmente. Registre o peso de <b>um</b> halter no campo de carga.<br>Quando as duas pranchas chegarem a 40s, isto vira caminhada carregada e depois suitcase carry, com peso de um lado só."
+          "tip": "Polia na altura do peito, você de lado para ela, pés na largura dos ombros e joelhos soltos.<br>Puxador junto ao peito com as duas mãos. Estenda os braços à frente em 2s, segure 2s e volte em 2s.<br><b>O tronco não gira nem inclina.</b> Se girar, tire peso.<br>Solte o ar ao estender os braços, sem prender a respiração.<br>Registre as repetições de um lado."
         }
       ]
     },
@@ -115,14 +115,14 @@
         {
           "id": "flexora",
           "name": "Cadeira flexora",
-          "target": "12-15",
+          "target": "60 kg · 12-15",
           "rest": 90,
           "kind": "strength",
           "range": [
             12,
             15
           ],
-          "tip": "Costas apoiadas. Não use o tronco para ajudar.<br><b>Faixa 12-15: ganhe repetições antes de subir carga.</b>"
+          "tip": "Costas totalmente apoiadas, sem deslocar o quadril para ganhar amplitude.<br><b>Fique em 60 kg por enquanto e ganhe repetições, até 15, antes de subir a carga.</b>"
         },
         {
           "id": "extensora",
@@ -207,26 +207,14 @@
         {
           "id": "hipthrust",
           "name": "Elevação pélvica (hip thrust)",
-          "target": "10-12",
+          "target": "45 kg · 10-12",
           "rest": 120,
           "kind": "strength",
           "range": [
             10,
             12
           ],
-          "tip": "<b>Subiu → alinhou → contraiu os glúteos → parou.</b> Não ganhe altura arqueando a lombar.<br><b>12 repetições fáceis com 40 kg: suba para 45.</b>"
-        },
-        {
-          "id": "legpress",
-          "name": "Leg press 45°",
-          "target": "10-12",
-          "rest": 120,
-          "kind": "strength",
-          "range": [
-            10,
-            12
-          ],
-          "tip": "Mesma técnica da terça. Pare antes de a pelve começar a girar para trás.<br><b>12 repetições fáceis com 65 kg: suba para 70.</b>"
+          "tip": "<b>Subiu → alinhou → contraiu os glúteos → parou.</b> Não ganhe altura arqueando a lombar.<br><b>Fique em 45 kg por enquanto.</b> Se o app abrir com outra carga, corrija antes de começar."
         },
         {
           "id": "peck",
@@ -287,18 +275,6 @@
             20
           ],
           "tip": "Carga muito leve. <b>Apenas impeça o corpo de girar.</b> Único exercício de core que fica nos treinos de academia: ele não é do Big 3 e treina anti-rotação em pé, com carga.<br>Já está em 20s: o próximo passo é o Pallof press, mesma carga, estendendo e recolhendo os braços."
-        },
-        {
-          "id": "farmer",
-          "name": "Farmer hold",
-          "target": "3 séries × 45-60s · halter em cada mão",
-          "rest": 90,
-          "kind": "pallof",
-          "range": [
-            45,
-            60
-          ],
-          "tip": "Um halter pesado em cada mão, em pé, braços ao lado do corpo. Só segure, parado, pelo tempo marcado.<br><b>Ombros para trás e para baixo, costelas encaixadas, sem inclinar para nenhum lado.</b> O corpo fica na vertical como se não houvesse peso.<br><b>É o ensaio do carregamento, com a dose sob seu controle.</b> Os extensores da lombar seguram o tronco ereto exatamente como quando você carrega equipamento — só que aqui você escolhe o peso e o tempo.<br>Comece com o halter que você aguenta 45s com postura limpa e suba só quando fizer 60s nas três séries. Se a lombar ficar dolorida no dia seguinte, reduza o peso: a dose passou.<br>Respire normalmente. Registre o peso de <b>um</b> halter no campo de carga.<br>Quando as duas pranchas chegarem a 40s, isto vira caminhada carregada e depois suitcase carry, com peso de um lado só."
         }
       ]
     },
@@ -379,18 +355,6 @@
             15
           ],
           "tip": "Deitado de bruços, testa apoiada ou olhando para o chão. Estenda os braços à frente formando um V, depois <b>puxe os cotovelos para junto das costelas</b>, como se guardasse as mãos nos bolsos de trás. Segure 2s e volte ao V.<br><b>O movimento é das escápulas, não dos braços.</b> Pense em descer e juntar as omoplatas.<br><b>O peito sobe muito pouco do chão — poucos centímetros.</b> Se o peito subir alto, vira superman e passa a ser extensão lombar sob o peso do tronco. As pernas ficam no chão o tempo todo.<br>Queixo recolhido, pescoço neutro: não olhe para a frente. 2s para abrir, 2s para puxar, sem impulso e sem peso nas mãos.<br><b>Terceira série diferente: fique parado na posição W por 20 a 30 segundos.</b> A dor no meio das costas ao tocar não é falta de força, é falta de resistência numa posição mantida — e é a sustentação longa que treina isso. Registre esse tempo no campo de segundos."
-        },
-        {
-          "id": "agachparede",
-          "name": "Agachamento isométrico na parede",
-          "target": "4 séries × 120s",
-          "rest": 120,
-          "kind": "plank",
-          "range": [
-            120,
-            120
-          ],
-          "tip": "Costas na parede, pés a uns 50 cm, joelhos perto de 90° e sobre os tornozelos. Fique parado 2 minutos. Quatro séries — <b>use o botão de adicionar série para a quarta</b>.<br><b>Respire normalmente, nunca prenda o ar.</b> Isométrico eleva a pressão arterial de forma aguda e prender a respiração multiplica o efeito.<br>Ajuste o ângulo do joelho, não o tempo: os últimos 30s de cada série devem ser difíceis mas sustentáveis.<br>Isto é tratamento de pressão arterial, não cardio: não gera prana no Sopro Firme.<br>O app mostra 's/lado': registre os 120s de cada série."
         }
       ]
     }

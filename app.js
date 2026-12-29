@@ -5,7 +5,7 @@ const PHASES=[
 {name:"A partir da semana 3",sets:2,reserve:"3-4 reps em reserva",note:"B entra apenas se não houver piora dos sintomas e a recuperação estiver boa.",weekly:3},
 {name:"Fase seguinte",sets:3,reserve:"2-3 reps em reserva",note:"Progressão de carga pelo critério de execução.",weekly:3}
 ]
-const APP_VERSAO="2.9.14";
+const APP_VERSAO="2.9.15";
 const STORAGE="iogui-v2";const OLD_STORAGE="treino-dados";
 const MAX_BACKUP_BYTES=5*1024*1024;
 const MAX_PROGRAM_BYTES=512*1024;
@@ -41,8 +41,15 @@ function phase(){return PHASES[data.phase]||PHASES[0]}
    (GitHub cru ou GitHub Pages), guarda uma copia local e so troca a ficha se o
    arquivo passar na validacao. Arquivo invalido nunca derruba o app. */
 function escHtml(v){return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+// A ficha salva passa de novo por aqui a cada abertura. Por isso as entidades sao
+// desfeitas antes de escapar: sem isto, cada abertura escapava o texto mais uma vez
+// ("d'agua" virava "d&amp;amp;#39;agua"). O escape vem sempre depois, nunca antes.
+function desfazerEntidades(v){
+  return String(v??'').replace(/&(?:amp;)+/g,'&')
+    .replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
+}
 function tipSeguro(v){
-  let s=escHtml(String(v??''));
+  let s=escHtml(desfazerEntidades(v));
   s=s.replace(/&lt;(\/?)(b|strong)&gt;/gi,'<$1$2>');
   s=s.replace(/&lt;br\s*\/?&gt;/gi,'<br>');
   return s;
