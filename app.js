@@ -5,7 +5,7 @@ const PHASES=[
 {name:"A partir da semana 3",sets:2,reserve:"3-4 reps em reserva",note:"B entra apenas se não houver piora dos sintomas e a recuperação estiver boa.",weekly:3},
 {name:"Fase seguinte",sets:3,reserve:"2-3 reps em reserva",note:"Progressão de carga pelo critério de execução.",weekly:3}
 ]
-const APP_VERSAO="2.9.15";
+const APP_VERSAO="2.9.16";
 const STORAGE="iogui-v2";const OLD_STORAGE="treino-dados";
 const MAX_BACKUP_BYTES=5*1024*1024;
 const MAX_PROGRAM_BYTES=512*1024;
@@ -13,9 +13,10 @@ const MAX_HISTORY_ENTRIES=1000;
 const MAX_HISTORY_ITEMS=100;
 const MAX_SETS_PER_ITEM=8;
 const MAX_CARDIO_ENTRIES=200;
+const MAX_DIARIO_ENTRIES=2000;
 const PRANA_META=60;
 const $=q=>document.querySelector(q), $$=q=>[...document.querySelectorAll(q)];
-const defaultData=()=>({version:2,profile:{name:"Roque",start:new Date().toISOString().slice(0,10)},phase:0,autoAdvance:true,history:[],cardio:[],videos:{},inProgress:null,programa:{url:"",json:null,versao:"",atualizado:"",modo:"padrao"},som:{ativo:true}});
+const defaultData=()=>({version:2,profile:{name:"Roque",start:new Date().toISOString().slice(0,10)},phase:0,autoAdvance:true,history:[],cardio:[],diario:[],videos:{},inProgress:null,programa:{url:"",json:null,versao:"",atualizado:"",modo:"padrao"},som:{ativo:true}});
 let data=defaultData(), installPrompt=null, timerId=null, autoAdvanceTimer=null;
 let editorProgram=null, editorCtx=null, pendingDelete=null, pendingDateId=null;
 let evoExerciseId=null, evoPeriod='12', evoSelectedWeek=null;
@@ -199,6 +200,29 @@ function cardioSessaoSegura(raw){
   return {id:idSeguro(raw.id,100)||novoId('cardio'),iso,modalidade,minutos,esforco,prana:calcularPrana(modalidade,minutos,esforco)};
 }
 
+/* Diário da manhã: um registro por dia.
+   dia = dia a que se refere; iso/hora = momento real do preenchimento;
+   editado = última alteração. "ontem" fala do dia anterior a `dia`. */
+const DOR_LOCAIS={meiocostas:'Meio das costas',pescoco:'Pescoço',ombro:'Ombro',cotovelo:'Cotovelo',punho:'Punho ou mão',quadril:'Quadril ou glúteo',coxa:'Coxa',joelho:'Joelho',panturrilha:'Panturrilha',pe:'Tornozelo ou pé',outro:'Outro lugar'};
+const DOR_TIPOS={muscular:'Músculo cansado',pontada:'Pontada ou articulação',irradia:'Desce pela perna'};
+const SONO_LABEL={1:'Péssimo',2:'Ruim',3:'Regular',4:'Bom',5:'Ótimo'};
+function inteiroEntre(v,min,max){if(v===null||v===undefined||v==='')return null;const n=Number(v);return Number.isInteger(n)&&n>=min&&n<=max?n:null}
+function horaLocal(d){return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`}
+function registroDiarioSeguro(raw){
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))return null;
+  const dia=diaSeguro(raw.dia),iso=isoSeguro(raw.iso),lombar=inteiroEntre(raw.lombar,0,10),sono=inteiroEntre(raw.sono,1,5);
+  if(!dia||!iso||lombar===null||sono===null)return null;
+  const local=Object.hasOwn(DOR_LOCAIS,raw.outroLocal)?raw.outroLocal:'',grau=local?inteiroEntre(raw.outroGrau,1,10):null;
+  return {id:idSeguro(raw.id,100)||novoId('diario'),dia,iso,hora:/^([01]\d|2[0-3]):[0-5]\d$/.test(raw.hora)?raw.hora:horaLocal(new Date(iso)),editado:isoSeguro(raw.editado,''),
+    lombar,outroLocal:grau===null?'':local,outroGrau:grau,tipoDor:Object.hasOwn(DOR_TIPOS,raw.tipoDor)?raw.tipoDor:'',sono,
+    carregouPesoOntem:raw.carregouPesoOntem===true,tocouTecladoOntem:raw.tocouTecladoOntem===true,obs:textoPlanoSeguro(raw.obs||'',1000).trim()};
+}
+function diarioSeguro(raw){
+  const porDia=new Map();
+  (Array.isArray(raw)?raw:[]).slice(0,MAX_DIARIO_ENTRIES).map(registroDiarioSeguro).filter(Boolean).forEach(r=>{if(!porDia.has(r.dia))porDia.set(r.dia,r)});
+  return [...porDia.values()].sort((a,b)=>b.dia.localeCompare(a.dia));
+}
+
 function sessaoSegura(raw){
   if(!raw||typeof raw!=='object'||Array.isArray(raw))return null;
   const workout=idSeguro(raw.workout,20);if(!workout||!Array.isArray(raw.items))return null;
@@ -221,6 +245,7 @@ function sanitizarEstado(raw){
   const phaseN=Number(raw.phase);out.phase=Number.isInteger(phaseN)?Math.max(0,Math.min(2,phaseN)):0;out.autoAdvance=raw.autoAdvance!==false;
   out.history=raw.history.slice(0,MAX_HISTORY_ENTRIES).map(entradaHistoricoSegura).filter(Boolean);
   out.cardio=Array.isArray(raw.cardio)?raw.cardio.slice(0,MAX_CARDIO_ENTRIES).map(cardioSessaoSegura).filter(Boolean).sort((a,b)=>new Date(b.iso)-new Date(a.iso)):[];
+  out.diario=diarioSeguro(raw.diario);
   out.videos={};
   if(raw.videos&&typeof raw.videos==='object'&&!Array.isArray(raw.videos))Object.entries(raw.videos).slice(0,500).forEach(([k,v])=>{const id=idSeguro(k);if(!id)return;try{const safe=urlVideoSegura(v);if(safe)out.videos[id]=safe}catch(e){}});
   out.inProgress=sessaoSegura(raw.inProgress);
@@ -533,7 +558,7 @@ function renderHome(){
     else{txt=`O braço abaixou. Para levantá-lo: ${pend.map(g=>faltaTexto(g,arm.faltam[g])).join(' e ')}.`}
   }
   $('#streakTxt').textContent=txt;
-  renderSoproHome();
+  renderSoproHome();renderDiarioHome();
   const grid=$('#workoutGrid');grid.innerHTML='';chavesTreino().forEach(k=>{const lock=bloqueado(k);const b=document.createElement('button');b.className='workout-pick'+(lock?' lock':'');b.disabled=lock;b.innerHTML=`<b>${k}</b><span>${WORKOUTS[k].day}${lock?' · bloqueado nesta fase':''}</span>`;b.onclick=()=>startWorkout(k);grid.appendChild(b)});
 }
 function openPicker(){const c=$("#pickList");c.innerHTML='';chavesTreino().forEach(k=>{const lock=bloqueado(k);const b=document.createElement('button');b.className='btn sec';b.style.cssText='width:100%;margin:6px 0;text-align:left';b.disabled=lock;b.textContent=`Treino ${k} · ${WORKOUTS[k].day}${lock?' · bloqueado':''}`;b.onclick=()=>{$('#dlgPick').close();startWorkout(k)};c.appendChild(b)});$("#dlgPick").showModal()}
@@ -1035,6 +1060,74 @@ function renderCardioHistory(){
 }
 function apagarCardio(id){const c=(data.cardio||[]).find(x=>x.id===id);if(!c)return;if(!confirm(`Apagar ${CARDIO_LABEL[c.modalidade]||'esta sessão'} de ${c.minutos} min (${c.prana} prana)?`))return;data.cardio=(data.cardio||[]).filter(x=>x.id!==id);save();renderSoproHome();renderPranaChart();renderCardioHistory();toast('Sessão de cardio apagada. Sopro recalculado.');}
 
+/* ---------- Diário da manhã ---------- */
+const DIARIO_DEPOIS_KEY='iogui-diario-depois';
+let diarioForm={lombar:null,sono:null};
+function registroDoDia(dia){return (data.diario||[]).find(r=>r.dia===dia)||null}
+function diaAnterior(dia){const [a,m,d]=dia.split('-').map(Number);return localDayKey(new Date(a,m-1,d-1))}
+function fmtDiaChave(dia){const [a,m,d]=dia.split('-');return `${d}/${m}/${a.slice(2)}`}
+function treinosDoDia(dia){return [...new Set((data.history||[]).filter(h=>localDayKey(dataSessao(h))===dia).map(h=>String(h.workout)))].sort()}
+function marcarEscala(sel,campo){$$(sel+' button').forEach(b=>{const on=Number(b.dataset.v)===diarioForm[campo];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+function atualizarDiarioForm(){
+  marcarEscala('#diarioLombar','lombar');marcarEscala('#diarioSono','sono');
+  const temLocal=!!$('#diarioLocal').value;$('#diarioGrauWrap').hidden=!temLocal;
+  $('#diarioTipoWrap').hidden=!(diarioForm.lombar>0||temLocal);
+  $('#diarioAlerta').hidden=$('#diarioTipoWrap').hidden||$('#diarioTipo').value!=='irradia';
+}
+function carregarDiario(dia){
+  const r=registroDoDia(dia);diarioForm={lombar:r?r.lombar:null,sono:r?r.sono:null};
+  $('#diarioDia').value=dia;$('#diarioDia').max=localDayKey();
+  $('#diarioLocal').value=r?.outroLocal||'';$('#diarioGrau').value=r?.outroGrau?String(r.outroGrau):'';$('#diarioTipo').value=r?.tipoDor||'';
+  $('#diarioPeso').checked=!!r?.carregouPesoOntem;$('#diarioTeclado').checked=!!r?.tocouTecladoOntem;$('#diarioObs').value=r?.obs||'';
+  $('#diarioVespera').textContent=dia===localDayKey()?'Ontem eu…':`No dia anterior (${fmtDiaChave(diaAnterior(dia))}) eu…`;
+  $('#diarioInfo').textContent=r?`Preenchido em ${fmtDia(r.iso,true)} às ${r.hora}. Salvar de novo altera este registro.`:'O dia e a hora do preenchimento ficam gravados.';
+  atualizarDiarioForm();
+}
+function abrirDiario(dia=localDayKey()){carregarDiario(dia);const d=$('#dlgDiario');if(!d.open)d.showModal();d.scrollTop=0}
+function salvarDiario(){
+  const dia=diaSeguro($('#diarioDia').value);
+  if(!dia||dataNoFuturo(dia)){alert('Escolha um dia válido, até hoje.');return}
+  if(diarioForm.lombar===null){alert('Marque a dor na lombar, de 0 a 10. Sem dor é 0.');return}
+  if(diarioForm.sono===null){alert('Marque a qualidade do sono.');return}
+  const local=$('#diarioLocal').value;
+  if(local&&!$('#diarioGrau').value){alert('Escolha o grau da dor no outro lugar.');return}
+  const antigo=registroDoDia(dia),agora=new Date();
+  const r=registroDiarioSeguro({id:antigo?.id,dia,iso:antigo?.iso||agora.toISOString(),hora:antigo?.hora||horaLocal(agora),editado:antigo?agora.toISOString():'',
+    lombar:diarioForm.lombar,outroLocal:local,outroGrau:$('#diarioGrau').value,tipoDor:diarioForm.lombar>0||local?$('#diarioTipo').value:'',sono:diarioForm.sono,
+    carregouPesoOntem:$('#diarioPeso').checked,tocouTecladoOntem:$('#diarioTeclado').checked,obs:$('#diarioObs').value});
+  if(!r){alert('Não foi possível salvar este registro.');return}
+  data.diario=diarioSeguro([r,...(data.diario||[]).filter(x=>x.dia!==dia)]);save();$('#dlgDiario').close();
+  renderDiarioHome();if($('#view-progress').classList.contains('active'))renderDiarioHistory();
+  toast(antigo?'Registro atualizado.':`Registro salvo às ${r.hora}.`);
+}
+function resumoDiario(r){return `Lombar ${r.lombar}/10 · sono ${SONO_LABEL[r.sono].toLowerCase()}`}
+function renderDiarioHome(){
+  const r=registroDoDia(localDayKey());
+  $('#diarioResumo').textContent=r?`${resumoDiario(r)} · preenchido às ${r.hora}`:'Como você acordou? Leva uns 10 segundos.';
+  const b=$('#diarioOpen');b.textContent=r?'Ver ou alterar':'Registrar a manhã';b.classList.toggle('sec',!!r);
+}
+function renderDiarioHistory(){
+  const box=$('#diarioHistory'),arr=data.diario||[];
+  if(!arr.length){box.innerHTML='<div class="cardio-empty">Nenhuma manhã registrada ainda.</div>';return}
+  box.innerHTML=arr.map(r=>{
+    const treinos=treinosDoDia(diaAnterior(r.dia)),linhas=[`Véspera: ${treinos.length?'treino '+treinos.join(' e '):'sem treino'}${r.carregouPesoOntem?' · carregou peso':''}${r.tocouTecladoOntem?' · tocou teclado':''}`];
+    if(r.outroLocal)linhas.push(`${DOR_LOCAIS[r.outroLocal]} ${r.outroGrau}/10`);
+    if(r.tipoDor)linhas.push(`Tipo: ${DOR_TIPOS[r.tipoDor].toLowerCase()}`);
+    if(r.obs)linhas.push(r.obs);
+    linhas.push(`Preenchido em ${fmtDia(r.iso,true)} às ${r.hora}${r.editado?' · alterado depois':''}`);
+    return `<div class="diario-row"><b>${fmtDiaChave(r.dia)} · ${escHtml(resumoDiario(r))}</b>${linhas.map(l=>`<span>${escHtml(l)}</span>`).join('')}<div class="diario-row-acoes"><button class="editor-mini" data-diario-edit="${r.dia}">Alterar</button><button class="editor-mini danger" data-diario-del="${r.dia}">Apagar</button></div></div>`}).join('');
+  $$('[data-diario-edit]').forEach(b=>b.onclick=()=>abrirDiario(b.dataset.diarioEdit));
+  $$('[data-diario-del]').forEach(b=>b.onclick=()=>apagarDiario(b.dataset.diarioDel));
+}
+function apagarDiario(dia){if(!confirm(`Apagar o registro da manhã de ${fmtDiaChave(dia)}?`))return;data.diario=(data.diario||[]).filter(r=>r.dia!==dia);save();renderDiarioHistory();toast('Registro apagado.')}
+function adiarDiario(){try{localStorage.setItem(DIARIO_DEPOIS_KEY,localDayKey())}catch(e){}$('#dlgDiario').close()}
+/* Pergunta sozinho uma vez por dia; nunca por cima de outro aviso nem no meio de um treino. */
+function perguntarDiario(){
+  const hoje=localDayKey();let adiado='';try{adiado=localStorage.getItem(DIARIO_DEPOIS_KEY)||''}catch(e){}
+  if(registroDoDia(hoje)||adiado===hoje||document.querySelector('dialog[open]'))return false;
+  showView('home');abrirDiario(hoje);return true;
+}
+
 /* ---------- Calendário mensal de musculação ---------- */
 const CAL_COLORS={A:'#2f7a53',B:'#d19a5a',C:'#3586e4',D:'#7467a8'},CAL_PALETTE=['#2f7a53','#d19a5a','#3586e4','#8b5a2b','#c84e3a','#7467a8'];
 function corTreino(k){if(CAL_COLORS[k])return CAL_COLORS[k];let h=0;for(const c of String(k||''))h=(h+c.charCodeAt(0))%CAL_PALETTE.length;return CAL_PALETTE[h]}
@@ -1051,7 +1144,7 @@ function renderCalendar(){
 function renderProgress(){
   const total=data.history.length,week=countThisWeek(),st=streakWeeks();
   $('#stats').innerHTML=`<div class="stat card"><b>${total}</b><span>treinos</span></div><div class="stat card"><b>${week}/${phase().weekly}</b><span>esta semana</span></div><div class="stat card"><b>${st}</b><span>semanas seguidas</span></div>`;
-  renderCalendar();renderEvolution();renderPranaChart();renderCardioHistory();renderLoadProgress();
+  renderDiarioHistory();renderCalendar();renderEvolution();renderPranaChart();renderCardioHistory();renderLoadProgress();
   const revisar=(data.history||[]).filter(precisaConferirData),f=$('#historyReviewFilter');
   if(f){f.hidden=!revisar.length;f.classList.toggle('on',historyReviewOnly);f.textContent=historyReviewOnly?`Mostrando ${revisar.length} com data a conferir · mostrar todos`:`${revisar.length} treino${revisar.length!==1?'s':''} com data a conferir.`;f.onclick=()=>{historyReviewOnly=!historyReviewOnly;renderProgress()}}
   const h=$('#history');h.innerHTML='';
@@ -1305,7 +1398,17 @@ document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 
 
 // events
-$$('.navbtn').forEach(b=>b.onclick=()=>showView(b.dataset.view));$('#gear').onclick=()=>showView('settings');$('#startToday').onclick=()=>{const t=todayWorkout();if(t)startWorkout(t)};$('#chooseWorkout')?.addEventListener('click',openPicker);$('#cardioOpen').onclick=abrirCardio;$('#cardioMinutos').addEventListener('input',atualizarPreviewCardio);['cardioModalidade','cardioEsforco'].forEach(id=>$('#'+id).addEventListener('change',atualizarPreviewCardio));$('#cardioSave').onclick=salvarCardio;$('#sessionBack').onclick=()=>showView('home');$('#abortSession').onclick=abortSession;$('#timer').onclick=e=>{if(e.target.id==='timer')showView('home')};
+$$('.navbtn').forEach(b=>b.onclick=()=>showView(b.dataset.view));$('#gear').onclick=()=>showView('settings');$('#startToday').onclick=()=>{const t=todayWorkout();if(t)startWorkout(t)};$('#chooseWorkout')?.addEventListener('click',openPicker);$('#cardioOpen').onclick=abrirCardio;$('#cardioMinutos').addEventListener('input',atualizarPreviewCardio);['cardioModalidade','cardioEsforco'].forEach(id=>$('#'+id).addEventListener('change',atualizarPreviewCardio));$('#cardioSave').onclick=salvarCardio;$('#diarioOpen').onclick=()=>abrirDiario();$('#diarioSalvar').onclick=salvarDiario;$('#diarioDepois').onclick=adiarDiario;$('#dlgDiario').addEventListener('cancel',e=>{e.preventDefault();adiarDiario()});
+$('#diarioLombar').innerHTML=Array.from({length:11},(_,i)=>`<button type="button" data-v="${i}">${i}</button>`).join('');
+$('#diarioSono').innerHTML=Object.entries(SONO_LABEL).map(([v,t])=>`<button type="button" data-v="${v}">${t}</button>`).join('');
+$('#diarioLocal').innerHTML='<option value="">Não</option>'+Object.entries(DOR_LOCAIS).map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
+$('#diarioTipo').innerHTML='<option value="">Não sei dizer</option>'+Object.entries(DOR_TIPOS).map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
+$('#diarioGrau').innerHTML='<option value="">Escolha</option>'+Array.from({length:10},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
+$$('#diarioLombar button').forEach(b=>b.onclick=()=>{diarioForm.lombar=Number(b.dataset.v);atualizarDiarioForm()});
+$$('#diarioSono button').forEach(b=>b.onclick=()=>{diarioForm.sono=Number(b.dataset.v);atualizarDiarioForm()});
+['diarioLocal','diarioTipo'].forEach(id=>$('#'+id).addEventListener('change',atualizarDiarioForm));
+$('#diarioDia').addEventListener('change',()=>{const d=diaSeguro($('#diarioDia').value);if(d&&!dataNoFuturo(d))carregarDiario(d);else carregarDiario(localDayKey())});
+$('#sessionBack').onclick=()=>showView('home');$('#abortSession').onclick=abortSession;$('#timer').onclick=e=>{if(e.target.id==='timer')showView('home')};
 $('#restChip').onclick=()=>{if(restanteDescanso()<=0){pararTimer();return}if(data.inProgress)showView('session');};
 $('#timerSkip').onclick=()=>pararTimer();$('#saveSettings').onclick=saveSettings;$('#saveVideos').onclick=saveVideos;$('#exportBtn').onclick=exportData;$('#importBtn').onclick=()=>$('#importFile').click();$('#importFile').onchange=e=>e.target.files[0]&&importData(e.target.files[0]);$('#installBtn').onclick=installApp;$$('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('#somSalvar').onclick=()=>{data.som={ativo:$('#cfgSom').checked};save();toast(data.som.ativo?'Aviso sonoro ligado.':'Aviso sonoro desligado.')};
@@ -1356,7 +1459,10 @@ async function iniciarApp(){
   const minimo=esperar(1500),remoto=programaRemotoAtivo()?buscarPrograma(false,2200):Promise.resolve(false);
   await Promise.allSettled([minimo,remoto]);
   $('#splash')?.classList.add('out');await esperar(480);$('#splash')?.remove();
-  appIniciado=true;conferirSessao();autoOpenDailyWorkout();
+  appIniciado=true;conferirSessao();
+  // Abrir o app só para o diário não pode iniciar o treino do dia.
+  if(!data.inProgress&&perguntarDiario())return;
+  autoOpenDailyWorkout();
 }
 iniciarApp();
 registrarServiceWorker();
