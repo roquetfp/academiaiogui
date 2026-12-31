@@ -251,7 +251,7 @@ html,body,button,a,[role="button"]{touch-action:pan-x pan-y pinch-zoom}
 #dlgDiario [hidden]{display:none}#dlgDiario h2{outline:0}#dlgDiario .form-row{margin-bottom:14px}#dlgDiario .form-row input[type=date],#dlgDiario .form-row select,#dlgDiario textarea{font-size:16px}
 #dlgDiario textarea{width:100%;background:var(--creme);border:2px solid var(--escuro);padding:9px;color:var(--escuro);font-family:inherit;border-radius:0}
 #dlgDiario .toggle{min-height:40px}#dlgDiario .toggle label{font-size:13px;color:var(--escuro);text-transform:none;margin:0;flex:1}#dlgDiario .toggle input{width:22px;height:22px;flex:none}
-.diario-lista{max-height:420px;overflow:auto}.diario-row{padding:10px;border-top:1px solid #dfccb0;font-size:11px;overflow-wrap:anywhere}.diario-row:first-child{border-top:0}.diario-row b{display:block;font-size:12px}.diario-row span{display:block;color:var(--muted);white-space:pre-line}.diario-row-acoes{display:flex;gap:7px;margin-top:7px}.diario-row-acoes .editor-mini{min-height:36px}
+.diario-row{border-top:1px solid #dfccb0;font-size:11px;overflow-wrap:anywhere}.diario-row:first-child{border-top:0}.diario-row summary{display:flex;align-items:center;gap:8px;min-height:42px;padding:6px 10px;font-weight:900;font-size:12px;cursor:pointer;list-style:none}.diario-row summary::-webkit-details-marker{display:none}.diario-row summary::after{content:"›";margin-left:auto;font-size:18px;color:var(--marrom);transition:transform .18s}.diario-row[open] summary::after{transform:rotate(90deg)}.diario-corpo{padding:0 10px 10px}.diario-corpo span{display:block;color:var(--muted);white-space:pre-line}.diario-row-acoes{display:flex;gap:7px;margin-top:7px}.diario-row-acoes .editor-mini{min-height:36px}.diario-mais{width:100%;min-height:40px;border:0;border-top:2px solid var(--escuro);background:#efe1c3;color:var(--marrom);font-weight:900;font-size:11px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -305,12 +305,6 @@ html,body,button,a,[role="button"]{touch-action:pan-x pan-y pinch-zoom}
 </section>
 
 <section id="view-progress" class="view">
-  <div class="section-title">Seu progresso</div><div class="stats" id="stats"></div>
-  <button class="history-review-filter" id="historyReviewFilter" hidden></button>
-
-  <div class="section-title">Diário da manhã</div>
-  <div class="card diario-lista" id="diarioHistory"></div>
-
   <div class="section-title">Calendário de treinos salvos</div>
   <div class="calendar-card card">
     <div class="calendar-head"><button class="calendar-nav" id="calendarPrev" aria-label="Mês anterior">←</button><b id="calendarTitle"></b><button class="calendar-nav" id="calendarNext" aria-label="Próximo mês">→</button></div>
@@ -318,6 +312,12 @@ html,body,button,a,[role="button"]{touch-action:pan-x pan-y pinch-zoom}
     <div class="calendar-grid" id="calendarGrid"></div>
     <div class="calendar-legend" id="calendarLegend"></div>
   </div>
+
+  <div class="section-title">Seu progresso</div><div class="stats" id="stats"></div>
+  <button class="history-review-filter" id="historyReviewFilter" hidden></button>
+
+  <div class="section-title">Diário da manhã</div>
+  <div class="card diario-lista" id="diarioHistory"></div>
 
   <div class="section-title" id="evoSection">Evolução por exercício</div>
   <div class="evo-card card">

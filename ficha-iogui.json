@@ -1,6 +1,6 @@
 {
   "nome": "Ficha 3 — carregamento e piano · Big 3 em bloco próprio",
-  "versao": "2026-12-29",
+  "versao": "2026-12-30",
   "treinos": {
     "A": {
       "day": "Terça",
@@ -9,16 +9,16 @@
       "bloqueadoFase0": false,
       "ex": [
         {
-          "id": "legpress",
-          "name": "Leg press 45°",
-          "target": "65 kg · 2 séries de 10-12",
+          "id": "legpresshorizontal",
+          "name": "Leg press horizontal",
+          "target": "2 séries de 10-12 · leve",
           "rest": 120,
           "kind": "strength",
           "range": [
             10,
             12
           ],
-          "tip": "<b>65 kg, 2 séries, uma vez por semana, só no treino A.</b> Se o app abrir com outra carga ou com 3 séries, corrija antes de começar.<br>Pés na largura dos ombros, sempre com as duas pernas. <b>Desça pouco: pare antes de o quadril descolar do encosto.</b><br>Termine com folga, sem chegar perto da falha.<br>Depois de 2 semanas sem incômodo, suba 5 kg por semana. Se incomodar, pare este exercício."
+          "tip": "<b>2 séries, uma vez por semana, só no treino A.</b> Se o app abrir com 3 séries, apague a terceira.<br><b>Encosto:</b> comece mais afastado da plataforma, com os joelhos em cerca de 90° na posição inicial. Quadril no fundo do banco e lombar apoiada.<br><b>Carga:</b> comece com pouca placa e suba até fazer 10 a 12 com umas 4 repetições de sobra. A carga do leg press 45° não serve de referência.<br>Pés no meio da plataforma ou um pouco acima. Volte em 2 a 3 segundos e <b>pare antes de o quadril descolar.</b> Não trave os joelhos no fim.<br>Se incomodar, pare este exercício."
         },
         {
           "id": "flexora",

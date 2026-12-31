@@ -5,7 +5,7 @@ const PHASES=[
 {name:"A partir da semana 3",sets:2,reserve:"3-4 reps em reserva",note:"B entra apenas se não houver piora dos sintomas e a recuperação estiver boa.",weekly:3},
 {name:"Fase seguinte",sets:3,reserve:"2-3 reps em reserva",note:"Progressão de carga pelo critério de execução.",weekly:3}
 ]
-const APP_VERSAO="2.9.16";
+const APP_VERSAO="2.9.17";
 const STORAGE="iogui-v2";const OLD_STORAGE="treino-dados";
 const MAX_BACKUP_BYTES=5*1024*1024;
 const MAX_PROGRAM_BYTES=512*1024;
@@ -1062,7 +1062,8 @@ function apagarCardio(id){const c=(data.cardio||[]).find(x=>x.id===id);if(!c)ret
 
 /* ---------- Diário da manhã ---------- */
 const DIARIO_DEPOIS_KEY='iogui-diario-depois';
-let diarioForm={lombar:null,sono:null};
+const DIARIO_VISIVEIS=3;
+let diarioForm={lombar:null,sono:null}, diarioTodos=false;
 function registroDoDia(dia){return (data.diario||[]).find(r=>r.dia===dia)||null}
 function diaAnterior(dia){const [a,m,d]=dia.split('-').map(Number);return localDayKey(new Date(a,m-1,d-1))}
 function fmtDiaChave(dia){const [a,m,d]=dia.split('-');return `${d}/${m}/${a.slice(2)}`}
@@ -1109,13 +1110,15 @@ function renderDiarioHome(){
 function renderDiarioHistory(){
   const box=$('#diarioHistory'),arr=data.diario||[];
   if(!arr.length){box.innerHTML='<div class="cardio-empty">Nenhuma manhã registrada ainda.</div>';return}
-  box.innerHTML=arr.map(r=>{
+  box.innerHTML=(diarioTodos?arr:arr.slice(0,DIARIO_VISIVEIS)).map(r=>{
     const treinos=treinosDoDia(diaAnterior(r.dia)),linhas=[`Véspera: ${treinos.length?'treino '+treinos.join(' e '):'sem treino'}${r.carregouPesoOntem?' · carregou peso':''}${r.tocouTecladoOntem?' · tocou teclado':''}`];
     if(r.outroLocal)linhas.push(`${DOR_LOCAIS[r.outroLocal]} ${r.outroGrau}/10`);
     if(r.tipoDor)linhas.push(`Tipo: ${DOR_TIPOS[r.tipoDor].toLowerCase()}`);
     if(r.obs)linhas.push(r.obs);
     linhas.push(`Preenchido em ${fmtDia(r.iso,true)} às ${r.hora}${r.editado?' · alterado depois':''}`);
-    return `<div class="diario-row"><b>${fmtDiaChave(r.dia)} · ${escHtml(resumoDiario(r))}</b>${linhas.map(l=>`<span>${escHtml(l)}</span>`).join('')}<div class="diario-row-acoes"><button class="editor-mini" data-diario-edit="${r.dia}">Alterar</button><button class="editor-mini danger" data-diario-del="${r.dia}">Apagar</button></div></div>`}).join('');
+    return `<details class="diario-row"><summary>${fmtDiaChave(r.dia).slice(0,5)} · ${escHtml(resumoDiario(r))}</summary><div class="diario-corpo">${linhas.map(l=>`<span>${escHtml(l)}</span>`).join('')}<div class="diario-row-acoes"><button class="editor-mini" data-diario-edit="${r.dia}">Alterar</button><button class="editor-mini danger" data-diario-del="${r.dia}">Apagar</button></div></div></details>`}).join('')
+    +(arr.length>DIARIO_VISIVEIS?`<button class="diario-mais" id="diarioMais">${diarioTodos?'Mostrar só os últimos':`Ver todos (${arr.length})`}</button>`:'');
+  const mais=$('#diarioMais');if(mais)mais.onclick=()=>{diarioTodos=!diarioTodos;renderDiarioHistory()};
   $$('[data-diario-edit]').forEach(b=>b.onclick=()=>abrirDiario(b.dataset.diarioEdit));
   $$('[data-diario-del]').forEach(b=>b.onclick=()=>apagarDiario(b.dataset.diarioDel));
 }
