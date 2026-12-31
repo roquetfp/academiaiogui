@@ -5,7 +5,7 @@ const PHASES=[
 {name:"A partir da semana 3",sets:2,reserve:"3-4 reps em reserva",note:"B entra apenas se não houver piora dos sintomas e a recuperação estiver boa.",weekly:3},
 {name:"Fase seguinte",sets:3,reserve:"2-3 reps em reserva",note:"Progressão de carga pelo critério de execução.",weekly:3}
 ]
-const APP_VERSAO="2.9.17";
+const APP_VERSAO="2.9.18";
 const STORAGE="iogui-v2";const OLD_STORAGE="treino-dados";
 const MAX_BACKUP_BYTES=5*1024*1024;
 const MAX_PROGRAM_BYTES=512*1024;
@@ -215,7 +215,9 @@ function registroDiarioSeguro(raw){
   const local=Object.hasOwn(DOR_LOCAIS,raw.outroLocal)?raw.outroLocal:'',grau=local?inteiroEntre(raw.outroGrau,1,10):null;
   return {id:idSeguro(raw.id,100)||novoId('diario'),dia,iso,hora:/^([01]\d|2[0-3]):[0-5]\d$/.test(raw.hora)?raw.hora:horaLocal(new Date(iso)),editado:isoSeguro(raw.editado,''),
     lombar,outroLocal:grau===null?'':local,outroGrau:grau,tipoDor:Object.hasOwn(DOR_TIPOS,raw.tipoDor)?raw.tipoDor:'',sono,
-    carregouPesoOntem:raw.carregouPesoOntem===true,tocouTecladoOntem:raw.tocouTecladoOntem===true,obs:textoPlanoSeguro(raw.obs||'',1000).trim()};
+    carregouPesoOntem:raw.carregouPesoOntem===true,tocouTecladoOntem:raw.tocouTecladoOntem===true,
+    // null = registro anterior a esta pergunta (não foi perguntado, diferente de "não")
+    muitoParadoOntem:typeof raw.muitoParadoOntem==='boolean'?raw.muitoParadoOntem:null,obs:textoPlanoSeguro(raw.obs||'',1000).trim()};
 }
 function diarioSeguro(raw){
   const porDia=new Map();
@@ -1079,7 +1081,7 @@ function carregarDiario(dia){
   const r=registroDoDia(dia);diarioForm={lombar:r?r.lombar:null,sono:r?r.sono:null};
   $('#diarioDia').value=dia;$('#diarioDia').max=localDayKey();
   $('#diarioLocal').value=r?.outroLocal||'';$('#diarioGrau').value=r?.outroGrau?String(r.outroGrau):'';$('#diarioTipo').value=r?.tipoDor||'';
-  $('#diarioPeso').checked=!!r?.carregouPesoOntem;$('#diarioTeclado').checked=!!r?.tocouTecladoOntem;$('#diarioObs').value=r?.obs||'';
+  $('#diarioPeso').checked=!!r?.carregouPesoOntem;$('#diarioTeclado').checked=!!r?.tocouTecladoOntem;$('#diarioParado').checked=!!r?.muitoParadoOntem;$('#diarioObs').value=r?.obs||'';
   $('#diarioVespera').textContent=dia===localDayKey()?'Ontem eu…':`No dia anterior (${fmtDiaChave(diaAnterior(dia))}) eu…`;
   $('#diarioInfo').textContent=r?`Preenchido em ${fmtDia(r.iso,true)} às ${r.hora}. Salvar de novo altera este registro.`:'O dia e a hora do preenchimento ficam gravados.';
   atualizarDiarioForm();
@@ -1095,7 +1097,7 @@ function salvarDiario(){
   const antigo=registroDoDia(dia),agora=new Date();
   const r=registroDiarioSeguro({id:antigo?.id,dia,iso:antigo?.iso||agora.toISOString(),hora:antigo?.hora||horaLocal(agora),editado:antigo?agora.toISOString():'',
     lombar:diarioForm.lombar,outroLocal:local,outroGrau:$('#diarioGrau').value,tipoDor:diarioForm.lombar>0||local?$('#diarioTipo').value:'',sono:diarioForm.sono,
-    carregouPesoOntem:$('#diarioPeso').checked,tocouTecladoOntem:$('#diarioTeclado').checked,obs:$('#diarioObs').value});
+    carregouPesoOntem:$('#diarioPeso').checked,tocouTecladoOntem:$('#diarioTeclado').checked,muitoParadoOntem:$('#diarioParado').checked,obs:$('#diarioObs').value});
   if(!r){alert('Não foi possível salvar este registro.');return}
   data.diario=diarioSeguro([r,...(data.diario||[]).filter(x=>x.dia!==dia)]);save();$('#dlgDiario').close();
   renderDiarioHome();if($('#view-progress').classList.contains('active'))renderDiarioHistory();
@@ -1111,7 +1113,7 @@ function renderDiarioHistory(){
   const box=$('#diarioHistory'),arr=data.diario||[];
   if(!arr.length){box.innerHTML='<div class="cardio-empty">Nenhuma manhã registrada ainda.</div>';return}
   box.innerHTML=(diarioTodos?arr:arr.slice(0,DIARIO_VISIVEIS)).map(r=>{
-    const treinos=treinosDoDia(diaAnterior(r.dia)),linhas=[`Véspera: ${treinos.length?'treino '+treinos.join(' e '):'sem treino'}${r.carregouPesoOntem?' · carregou peso':''}${r.tocouTecladoOntem?' · tocou teclado':''}`];
+    const treinos=treinosDoDia(diaAnterior(r.dia)),linhas=[`Véspera: ${treinos.length?'treino '+treinos.join(' e '):'sem treino'}${r.carregouPesoOntem?' · carregou peso':''}${r.tocouTecladoOntem?' · tocou teclado':''}${r.muitoParadoOntem?' · muito tempo parado':''}`];
     if(r.outroLocal)linhas.push(`${DOR_LOCAIS[r.outroLocal]} ${r.outroGrau}/10`);
     if(r.tipoDor)linhas.push(`Tipo: ${DOR_TIPOS[r.tipoDor].toLowerCase()}`);
     if(r.obs)linhas.push(r.obs);

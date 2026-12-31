@@ -1,6 +1,6 @@
 {
   "nome": "Ficha 3 — carregamento e piano · Big 3 em bloco próprio",
-  "versao": "2026-12-30",
+  "versao": "2026-12-30b",
   "treinos": {
     "A": {
       "day": "Terça",
@@ -19,18 +19,6 @@
             12
           ],
           "tip": "<b>2 séries, uma vez por semana, só no treino A.</b> Se o app abrir com 3 séries, apague a terceira.<br><b>Encosto:</b> comece mais afastado da plataforma, com os joelhos em cerca de 90° na posição inicial. Quadril no fundo do banco e lombar apoiada.<br><b>Carga:</b> comece com pouca placa e suba até fazer 10 a 12 com umas 4 repetições de sobra. A carga do leg press 45° não serve de referência.<br>Pés no meio da plataforma ou um pouco acima. Volte em 2 a 3 segundos e <b>pare antes de o quadril descolar.</b> Não trave os joelhos no fim.<br>Se incomodar, pare este exercício."
-        },
-        {
-          "id": "flexora",
-          "name": "Cadeira flexora",
-          "target": "60 kg · 12-15",
-          "rest": 90,
-          "kind": "strength",
-          "range": [
-            12,
-            15
-          ],
-          "tip": "Costas totalmente apoiadas, sem deslocar o quadril para ganhar amplitude.<br><b>Fique em 60 kg por enquanto e ganhe repetições, até 15, antes de subir a carga.</b>"
         },
         {
           "id": "chest",
@@ -112,18 +100,6 @@
       "grupo": "musculacao",
       "bloqueadoFase0": true,
       "ex": [
-        {
-          "id": "flexora",
-          "name": "Cadeira flexora",
-          "target": "60 kg · 12-15",
-          "rest": 90,
-          "kind": "strength",
-          "range": [
-            12,
-            15
-          ],
-          "tip": "Costas totalmente apoiadas, sem deslocar o quadril para ganhar amplitude.<br><b>Fique em 60 kg por enquanto e ganhe repetições, até 15, antes de subir a carga.</b>"
-        },
         {
           "id": "extensora",
           "name": "Cadeira extensora",
