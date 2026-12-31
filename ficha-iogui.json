@@ -1,6 +1,6 @@
 {
   "nome": "Ficha 3 — carregamento e piano · Big 3 em bloco próprio",
-  "versao": "2026-12-30b",
+  "versao": "2026-12-31",
   "treinos": {
     "A": {
       "day": "Terça",
@@ -161,16 +161,16 @@
           "tip": "Empurre os apoios para fora. Não force amplitude final se a pelve começar a se mover.<br><b>Faixa 12-15: ganhe repetições antes de subir carga.</b>"
         },
         {
-          "id": "birddog",
-          "name": "Bird dog",
-          "target": "6/lado · 8s cada",
-          "rest": 45,
-          "kind": "bird",
+          "id": "birddogremada",
+          "name": "Bird dog com remada",
+          "target": "2×8/lado · 4-6 kg",
+          "rest": 90,
+          "kind": "strength",
           "range": [
-            6,
-            8
+            8,
+            10
           ],
-          "tip": "Substitui a hiperextensão por enquanto.<br>3 séries de 6 repetições por lado, segurando 8s. <b>Respire normalmente, sem prender o ar.</b><br>Quatro apoios, abdômen contraído de leve. Braço e perna opostos estendidos ao mesmo tempo. A perna sobe só até a horizontal e o quadril não roda.<br><b>Ao terminar, sente por um minuto e levante devagar.</b>"
+          "tip": "<b>Comece só com a lombar no seu normal.</b> 2 séries de 8 por lado, halter de 4 a 6 kg. Se o app abrir com 3 séries, apague a terceira.<br><b>Posição:</b> num banco reto e firme, apoie uma mão e o joelho do lado oposto. A outra perna fica esticada para trás, no máximo na horizontal, e a outra mão segura o halter.<br><b>Movimento:</b> puxe o cotovelo para perto do corpo e desça devagar. Quadril e costas não giram: se girarem, diminua o peso.<br>Respire normalmente. Se perder o equilíbrio, apoie o pé no chão. Se a lombar incomodar, pare este exercício.<br><b>Ao terminar, sente por um minuto e levante devagar.</b>"
         }
       ]
     },
@@ -310,15 +310,15 @@
         },
         {
           "id": "birddog",
-          "name": "Bird dog",
-          "target": "8-6-4/lado · 8s cada",
+          "name": "Bird dog com quadrados",
+          "target": "3×4/lado · 3 quadrados",
           "rest": 45,
           "kind": "bird",
           "range": [
             4,
-            8
+            4
           ],
-          "tip": "Quatro apoios, abdômen contraído de leve. Braço e perna opostos estendidos ao mesmo tempo.<br><b>A perna sobe só até a horizontal, nunca acima da linha do quadril.</b> Imagine um copo d'água na lombar que não pode derramar.<br><b>O quadril não roda:</b> as duas cristas ilíacas ficam paralelas ao chão do começo ao fim.<br>Sustente 8s. Ao voltar, varra o chão com a mão e o joelho sem encostar.<br>Pirâmide decrescente: 8, 6 e 4 repetições de cada lado. <b>Nunca aumente o tempo da sustentação — só o número de repetições.</b>"
+          "tip": "3 séries de 4 repetições por lado. Com braço e perna opostos esticados, <b>desenhe 3 quadrados pequenos e lentos com a mão e o pé ao mesmo tempo.</b><br>No app, anote 4 repetições e os segundos que cada uma durou.<br><b>A perna sobe só até a horizontal e o quadril não roda.</b> Imagine um copo d'água na lombar que não pode derramar. Se balançar, faça quadrados menores.<br>Abdômen contraído de leve, respirando normalmente."
         },
         {
           "id": "ywbrucos",
